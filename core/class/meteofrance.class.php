@@ -650,7 +650,7 @@ class meteofrance extends eqLogic {
       return;
     }
     log::add(__CLASS__, 'debug', __FUNCTION__ ." $lat/$lon");
-    $url = "https://rpcache-aa.meteofrance.com/internet2018client/2.0/forecast/marine?lat=$lat&lon=$lon";
+    $url = "https://webservice.meteofrance.com/forecast/marine?lat=$lat&lon=$lon";
     $return = self::callMeteoWS($url,false,true,__FUNCTION__ ."-".$this->getId() ."-2-${lat}_$lon.json");
     if(is_array($return) && isset($return['properties']['marine'])) {
       $t = time();
@@ -688,10 +688,10 @@ class meteofrance extends eqLogic {
     $insee = $this->getConfiguration('insee');
     $ville = $this->getConfiguration('ville');
     log::add(__CLASS__, 'debug', __FUNCTION__ ." Insee: $insee Ville $ville");
-    $url = 'https://rpcache-aa.meteofrance.com/internet2018client/2.0/tide?id=' .$insee .'52';
+    $url = 'https://webservice.meteofrance.com/tide?id=' .$insee .'52';
     $return = self::callMeteoWS($url,false,true,__FUNCTION__ ."-".$this->getId() ."-${insee}-$ville.json");
-    if(is_array($return) && isset($return['properties']['tide'])) {
-      if(date('Ymd') == date('Ymd',strtotime($return['properties']['tide'][0]['high_tide']['time']))) {
+    if(is_array($return) && isset($return['properties']['tide']['high_tide'][0]['time'])) {
+      if(date('Ymd') == date('Ymd',strtotime($return['properties']['tide']['high_tide'][0]['time']))) {
         $this->checkAndUpdateCmd('Tidehigh_tide0time', date('Hi',strtotime($return['properties']['tide']['high_tide'][0]['time'])));
         $this->checkAndUpdateCmd('Tidehigh_tide0tidal_coefficient', $return['properties']['tide']['high_tide'][0]['tidal_coefficient']);
         $this->checkAndUpdateCmd('Tidehigh_tide0tidal_height', $return['properties']['tide']['high_tide'][0]['tidal_height']);
@@ -734,7 +734,7 @@ class meteofrance extends eqLogic {
       $curl = curl_init();
       curl_setopt_array($curl, array(
           CURLOPT_URL => $url, CURLOPT_HTTPHEADER => $header,
-          CURLOPT_SSL_VERIFYPEER => false, CURLOPT_RETURNTRANSFER => true,
+          CURLOPT_RETURNTRANSFER => true,
           CURLOPT_POST => true, CURLOPT_POSTFIELDS => 'grant_type=client_credentials'));
       $return = curl_exec($curl);
       $curl_error = curl_error($curl);
@@ -765,7 +765,7 @@ class meteofrance extends eqLogic {
     $curl = curl_init();
     curl_setopt_array($curl, array(
         CURLOPT_URL => $url, CURLOPT_HTTPHEADER => $header,
-        CURLOPT_SSL_VERIFYPEER => false, CURLOPT_RETURNTRANSFER => true));
+        CURLOPT_RETURNTRANSFER => true));
     $resu = curl_exec($curl);
     $curl_error = curl_error($curl);
     curl_close($curl);
@@ -797,7 +797,7 @@ class meteofrance extends eqLogic {
     log::add(__CLASS__, 'debug', "  " .__FUNCTION__ ." Fetching archive data Url: $fileUrl");
     $curl = curl_init();
     curl_setopt_array($curl, array( CURLOPT_URL => $fileUrl,
-      CURLOPT_SSL_VERIFYPEER => false, CURLOPT_RETURNTRANSFER => true));
+      CURLOPT_RETURNTRANSFER => true));
     $contents = curl_exec($curl);
     $curl_error = curl_error($curl);
     curl_close($curl);
@@ -1119,7 +1119,7 @@ class meteofrance extends eqLogic {
 
   public function getBulletinFrance() {
     log::add(__CLASS__, 'debug', __FUNCTION__);
-    $url = 'https://rpcache-aa.meteofrance.com/internet2018client/2.0/report?domain=france&report_type=forecast&report_subtype=BGP';
+    $url = 'https://webservice.meteofrance.com/report?domain=france&report_type=forecast&report_subtype=BGP';
     $return = self::callMeteoWS($url,true,true,__FUNCTION__ ."-".$this->getId() .".json");
     if(is_array($return) && isset($return['groupe'])) {
       if(isset($return['groupe'][0])) {
@@ -1144,7 +1144,7 @@ class meteofrance extends eqLogic {
 
   public function getBulletinSemaine() {
     log::add(__CLASS__, 'debug', __FUNCTION__);
-    $url = 'https://rpcache-aa.meteofrance.com/internet2018client/2.0/report?domain=france&report_type=forecast&report_subtype=BGP_mensuel';
+    $url = 'https://webservice.meteofrance.com/report?domain=france&report_type=forecast&report_subtype=BGP_mensuel';
     $return = self::callMeteoWS($url,true,true,__FUNCTION__ ."-".$this->getId() .".json");
     if(is_array($return) && isset($return['groupe'])) {
       $this->checkAndUpdateCmd('Bulletindatesem', $return['groupe'][0]['date']);
